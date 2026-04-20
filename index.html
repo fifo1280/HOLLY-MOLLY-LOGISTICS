@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holly Molly Logistics</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ══════════════════════════════════════════
+   TOKENS
+══════════════════════════════════════════ */
+:root {
+  --bg:       #0b0c11;
+  --surface:  #13151f;
+  --surface2: #1a1d2a;
+  --border:   rgba(255,255,255,0.06);
+  --border2:  rgba(255,255,255,0.10);
+
+  --brand:    #FF6B35;
+  --brand2:   #FF9A3C;
+  --brandg:   linear-gradient(135deg, #FF6B35, #FF9A3C);
+
+  --green:    #23D18B;
+  --blue:     #4F9CF9;
+  --purple:   #A78BFA;
+  --yellow:   #FCD34D;
+
+  --text:     #E8EAF2;
+  --text2:    #8891A8;
+  --text3:    #4A5168;
+
+  --f: 'Montserrat', sans-serif;
+  --r: 16px;
+  --r2: 12px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+/* ══════════════════════════════════════════
+   BASE
+══════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: var(--f);
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ══════════════════════════════════════════
+   SCROLLBAR
+══════════════════════════════════════════ */
+::-webkit-scrollbar { width: 6px; background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+/* ══════════════════════════════════════════
+   HEADER / HERO
+══════════════════════════════════════════ */
+header {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 48px 48px;
+  min-height: 320px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.header-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 100% at 0% 0%, rgba(255,107,53,.15) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 80% at 100% 50%, rgba(255,154,60,.07) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.header-noise {
+  position: absolute;
+  inset: 0;
+  opacity: .025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px;
+  pointer-events: none;
+}
+
+.header-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+/* Logo */
+.logo-box {
+  width: 100px;
+  height: 100px;
+  border-radius: 20px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 46px;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255,107,53,.2), 0 16px 40px rgba(255,107,53,.15);
+  transition: transform .3s;
+}
+.logo-box:hover { transform: scale(1.04); }
+.logo-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; }
+
+/* Title block */
+.header-info { flex: 1; min-width: 200px; }
+
+.header-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--brand);
+  opacity: .8;
+  margin-bottom: 8px;
+}
+
+.header-title {
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -1px;
+  color: #fff;
+}
+.header-title span {
+  background: var(--brandg);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-sub {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  letter-spacing: .3px;
+}
+
+.header-tags {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+.tag.live  { background: rgba(35,209,139,.12); border: 1px solid rgba(35,209,139,.3); color: var(--green); }
+.tag.game  { background: rgba(79,156,249,.10); border: 1px solid rgba(79,156,249,.25); color: var(--blue); }
+.tag.count { background: rgba(255,255,255,.05); border: 1px solid var(--border2); color: var(--text2); }
+
+.pulse { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
+
+/* KPI row */
+.header-kpis {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-self: flex-end;
+}
+
+.kpi-card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 14px 20px;
+  text-align: center;
+  min-width: 100px;
+  backdrop-filter: blur(8px);
+  transition: border-color .2s, transform .2s;
+}
+.kpi-card:hover { border-color: rgba(255,107,53,.3); transform: translateY(-2px); }
+.kpi-val { font-size: 30px; font-weight: 800; color: var(--brand); line-height: 1; }
+.kpi-lab { font-size: 9px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; }
+
+/* ══════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════ */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(11,12,17,.88);
+  backdrop-filter: blur(24px) saturate(160%);
+  border-bottom: 1px solid var(--border);
+  padding: 0 48px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+nav::-webkit-scrollbar { display: none; }
+
+.nav-tab {
+  padding: 16px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: .2s;
+  white-space: nowrap;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  user-select: none;
+}
+.nav-tab:hover { color: var(--text2); }
+.nav-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+
+/* ══════════════════════════════════════════
+   MAIN CONTENT
+══════════════════════════════════════════ */
+main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 36px 48px 80px;
+}
+
+/* ══════════════════════════════════════════
+   SECTIONS
+══════════════════════════════════════════ */
+.section { display: none; }
+.section.active { display: block; animation: fadeUp .3s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.section-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -.3px;
+}
+.section-title span { color: var(--brand); }
+
+.section-subtitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ══════════════════════════════════════════
+   STAT CARDS
+══════════════════════════════════════════ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 22px;
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+  transition: border-color .25s, transform .25s;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--brandg);
+  transform: scaleX(0);
+  transition: transform .3s;
+  transform-origin: left;
+}
+.stat-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+.stat-card:hover::before { transform: scaleX(1); }
+
+.stat-card-icon { font-size: 22px; margin-bottom: 12px; }
+.stat-card-val { font-size: 32px; font-weight: 800; color: #fff; line-height: 1; letter-spacing: -1px; }
+.stat-card-label { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-top: 6px; }
+
+/* ══════════════════════════════════════════
+   CHARTS
+══════════════════════════════════════════ */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 22px;
+}
+.chart-card.full { grid-column: 1 / -1; }
+
+.chart-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+}
+.chart-wrap { position: relative; height: 200px; }
+
+/* ══════════════════════════════════════════
+   MONTH TOGGLE
+══════════════════════════════════════════ */
+.toggle-row {
+  display: flex;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 4px;
+}
+.toggle-btn {
+  padding: 6px 16px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text3);
+  cursor: pointer;
+  transition: .2s;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  user-select: none;
+  border: none;
+  background: transparent;
+}
+.toggle-btn.active {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(255,107,53,.35);
+}
+
+/* ══════════════════════════════════════════
+   LEADERBOARD
+══════════════════════════════════════════ */
+.lb-table {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+
+.lb-head {
+  display: grid;
+  grid-template-columns: 54px 1fr 140px 140px 100px 150px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  background: var(--surface2);
+}
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 54px 1fr 140px 140px 100px 150px;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  transition: background .15s;
+  animation: fadeUp .4s ease both;
+}
+.lb-row:last-child { border-bottom: none; }
+.lb-row:hover { background: rgba(255,255,255,.025); }
+
+/* Top 3 highlight */
+.lb-row.top1 { background: rgba(252,211,77,.04); }
+.lb-row.top2 { background: rgba(167,139,250,.03); }
+.lb-row.top3 { background: rgba(205,127,50,.03); }
+
+.rank-num {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text3);
+  line-height: 1;
+}
+.rank-num.r1 { background: linear-gradient(135deg,#FCD34D,#F59E0B); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; filter: drop-shadow(0 0 8px rgba(252,211,77,.4)); }
+.rank-num.r2 { background: linear-gradient(135deg,#E2E8F0,#94A3B8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.rank-num.r3 { background: linear-gradient(135deg,#D97706,#92400E); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+.driver-cell { display: flex; align-items: center; gap: 12px; }
+
+.avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand), var(--brand2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800;
+  flex-shrink: 0; overflow: hidden;
+  border: 1.5px solid rgba(255,255,255,.08);
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.driver-name { font-size: 13.5px; font-weight: 700; }
+.driver-role { font-size: 10.5px; font-weight: 500; color: var(--text3); margin-top: 1px; }
+
+/* Value cells */
+.cell-money-eur { font-size: 12.5px; font-weight: 700; color: var(--green); }
+.cell-money-czk { font-size: 11px; font-weight: 600; color: var(--text2); margin-top: 2px; }
+.cell-km { font-size: 12.5px; font-weight: 700; color: var(--blue); }
+.cell-jobs { font-size: 12.5px; font-weight: 700; color: var(--brand); }
+
+/* Bar */
+.progress-wrap { display: flex; flex-direction: column; gap: 4px; }
+.progress-bar {
+  height: 4px;
+  background: rgba(255,255,255,.07);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--brandg);
+  border-radius: 2px;
+  transition: width 1.4s cubic-bezier(.23,.68,.15,1.01);
+}
+.progress-label { font-size: 9px; font-weight: 700; color: var(--text3); }
+
+/* ══════════════════════════════════════════
+   MEMBERS GRID
+══════════════════════════════════════════ */
+.members-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.member-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: border-color .2s, transform .2s;
+  animation: fadeUp .4s ease both;
+}
+.member-card:hover { border-color: rgba(255,107,53,.25); transform: translateY(-2px); }
+
+.member-avatar {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand), var(--brand2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 800;
+  flex-shrink: 0; overflow: hidden;
+}
+.member-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+.member-info { flex: 1; min-width: 0; }
+.member-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.member-role { font-size: 10.5px; font-weight: 600; color: var(--text3); margin-top: 2px; }
+
+.member-stats { display: flex; gap: 12px; margin-top: 8px; }
+.mstat { font-size: 10.5px; font-weight: 600; color: var(--text3); }
+.mstat b { color: var(--text); font-size: 11px; }
+.mstat .czk { color: var(--green); font-size: 10px; font-weight: 600; }
+
+/* ══════════════════════════════════════════
+   ABOUT PAGE
+══════════════════════════════════════════ */
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 26px;
+}
+.info-card-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -.2px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.info-card-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.info-row:last-child { border-bottom: none; }
+.info-label { font-weight: 600; color: var(--text3); font-size: 12px; }
+.info-val { font-weight: 700; font-size: 12.5px; }
+
+/* ══════════════════════════════════════════
+   LOADER / ERROR
+══════════════════════════════════════════ */
+.loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  gap: 16px;
+}
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border2);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-text { font-size: 11px; font-weight: 700; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; }
+
+.error-box {
+  background: rgba(255,107,53,.08);
+  border: 1px solid rgba(255,107,53,.2);
+  border-radius: var(--r);
+  padding: 24px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand);
+  line-height: 1.9;
+}
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+footer {
+  text-align: center;
+  padding: 28px 48px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: .5px;
+}
+footer b { color: var(--brand); }
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media (max-width: 900px) {
+  header, nav, main, footer { padding-left: 20px; padding-right: 20px; }
+  .header-title { font-size: 38px; }
+  .charts-grid, .about-grid { grid-template-columns: 1fr; }
+  .chart-card.full { grid-column: auto; }
+  .lb-head, .lb-row { grid-template-columns: 40px 1fr 110px 90px; }
+  .hide-mob { display: none; }
+  .header-content { align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════════════════════ -->
+<header>
+  <div class="header-glow"></div>
+  <div class="header-noise"></div>
+  <div class="header-content">
+
+    <div class="logo-box" id="logoBox">🚛</div>
+
+    <div class="header-info">
+      <div class="header-label">Virtual Trucking Company · Trucky VTC Hub</div>
+      <div class="header-title" id="heroName">HOLLY MOLLY<br><span>LOGISTICS</span></div>
+      <div class="header-sub" id="heroSub">Načítám data...</div>
+      <div class="header-tags">
+        <span class="tag live"><span class="pulse"></span>Live</span>
+        <span class="tag game">ETS2 / ATS</span>
+        <span class="tag" id="memberTag">👥 —</span>
+      </div>
+    </div>
+
+    <div class="header-kpis">
+      <div class="kpi-card">
+        <div class="kpi-val" id="kpiJobs">—</div>
+        <div class="kpi-lab">Jízdy</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" id="kpiKm">—</div>
+        <div class="kpi-lab">Kilometry</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" id="kpiEur">—</div>
+        <div class="kpi-lab">Výdělky €</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" id="kpiCzk">—</div>
+        <div class="kpi-lab">Výdělky Kč</div>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<!-- ══ NAV ════════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-tab active" data-s="overview">📊 Přehled</div>
+  <div class="nav-tab" data-s="leaderboard">🏆 Žebříček</div>
+  <div class="nav-tab" data-s="members">👥 Členové</div>
+  <div class="nav-tab" data-s="about">ℹ️ O firmě</div>
+</nav>
+
+<!-- ══ MAIN ═══════════════════════════════════════════════ -->
+<main>
+
+  <!-- OVERVIEW -->
+  <div class="section active" id="s-overview">
+    <div class="section-header">
+      <div class="section-title">Statistiky <span>firmy</span></div>
+    </div>
+    <div class="stats-grid" id="statsGrid">
+      <div class="loader" style="grid-column:1/-1"><div class="spinner"></div><div class="loader-text">Načítám...</div></div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-label">🏅 Počet jízd — Top 10</div>
+        <div class="chart-wrap"><canvas id="cJobs"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-label">💰 Výdělky Kč — Top 10</div>
+        <div class="chart-wrap"><canvas id="cEarnings"></canvas></div>
+      </div>
+      <div class="chart-card full">
+        <div class="chart-label">📏 Kilometry — Top 10</div>
+        <div class="chart-wrap"><canvas id="cKm"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="section" id="s-leaderboard">
+    <div class="section-header">
+      <div class="section-title">Žebříček <span>hráčů</span></div>
+      <div class="toggle-row" id="lbToggle">
+        <button class="toggle-btn active" data-period="month">Tento měsíc</button>
+        <button class="toggle-btn" data-period="all">Celkový</button>
+      </div>
+    </div>
+    <div id="lbWrap">
+      <div class="loader"><div class="spinner"></div><div class="loader-text">Načítám žebříček...</div></div>
+    </div>
+  </div>
+
+  <!-- MEMBERS -->
+  <div class="section" id="s-members">
+    <div class="section-header">
+      <div class="section-title">Členové <span>firmy</span></div>
+      <div class="section-subtitle" id="memberCount">—</div>
+    </div>
+    <div class="members-grid" id="membersGrid">
+      <div class="loader"><div class="spinner"></div><div class="loader-text">Načítám členy...</div></div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="section" id="s-about">
+    <div class="section-header">
+      <div class="section-title">O <span>firmě</span></div>
+    </div>
+    <div class="about-grid" id="aboutGrid">
+      <div class="loader"><div class="spinner"></div><div class="loader-text">Načítám...</div></div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Powered by <b>Trucky VTC API</b> &nbsp;·&nbsp; <b>Holly Molly Logistics</b> &nbsp;·&nbsp; VTC ID #44365 &nbsp;·&nbsp; Kurz EUR/CZK: <b id="rateDisplay">24.51</b>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ── CONFIG ──────────────────────────────────────────────────
+const CID   = 44365;
+const TOKEN = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJjb21wYW55X2lkIjo0NDM2NX0.JV2QyJ3vnluMwOVQ2awf8KjZf-jeHETSejlxwy9b3O8';
+const BASE  = 'https://e.truckyapp.com/api/v1';
+let   EUR_CZK = 24.51; // fallback, will try to refresh
+
+// ── HELPERS ─────────────────────────────────────────────────
+const n  = v => v == null ? 0 : Number(v);
+const fmt = v => {
+  if (v == null) return '—';
+  if (v >= 1_000_000) return (v / 1_000_000).toFixed(1) + 'M';
+  if (v >= 1_000)     return (v / 1_000).toFixed(0) + 'k';
+  return Math.round(v).toLocaleString('cs-CZ');
+};
+const fmtEur = v => v ? '€ ' + fmt(Math.round(v)) : '—';
+const fmtCzk = v => v ? fmt(Math.round(v * EUR_CZK)) + ' Kč' : '—';
+const fmtKm  = v => v ? fmt(Math.round(v)) + ' km' : '—';
+const ini    = s => (s||'?').trim().split(/\s+/).map(w => w[0]||'').join('').toUpperCase().slice(0,2) || '??';
+const thisMonthStart = () => {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+};
+
+// ── NAV ─────────────────────────────────────────────────────
+document.querySelectorAll('.nav-tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('s-' + t.dataset.s).classList.add('active');
+  });
+});
+
+// ── LEADERBOARD TOGGLE ───────────────────────────────────────
+let lbPeriod = 'month';
+let cachedJobs = [], cachedMembers = [];
+
+document.getElementById('lbToggle').addEventListener('click', e => {
+  const btn = e.target.closest('.toggle-btn');
+  if (!btn) return;
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  lbPeriod = btn.dataset.period;
+  const filtered = filterJobs(cachedJobs, lbPeriod);
+  renderLeaderboard(buildLb(filtered, cachedMembers));
+});
+
+// ── API ─────────────────────────────────────────────────────
+async function api(path) {
+  const r = await fetch(BASE + path, {
+    headers: {
+      'x-access-token': TOKEN,
+      'Accept': 'application/json',
+      'Content-Type': 'application/json'
+    }
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+async function fetchAllJobs() {
+  let page = 1, all = [];
+  const perPage = 200;
+  while (true) {
+    const d = await api(`/company/${CID}/jobs?page=${page}&per_page=${perPage}`);
+    const jobs = d.jobs || d.data || [];
+    all = all.concat(jobs);
+    const total = d.total ?? d.meta?.total ?? jobs.length;
+    if (all.length >= Number(total) || jobs.length < perPage || page >= 20) break;
+    page++;
+  }
+  return all;
+}
+
+// Try to get live EUR/CZK rate
+async function fetchRate() {
+  try {
+    const r = await fetch('https://open.er-api.com/v6/latest/EUR');
+    const d = await r.json();
+    if (d?.rates?.CZK) {
+      EUR_CZK = d.rates.CZK;
+      document.getElementById('rateDisplay').textContent = EUR_CZK.toFixed(2);
+      console.log('[HML] EUR/CZK rate:', EUR_CZK);
+    }
+  } catch { /* use fallback */ }
+}
+
+// ── FILTER JOBS BY PERIOD ────────────────────────────────────
+function filterJobs(jobs, period) {
+  if (period === 'all') return jobs;
+  const start = thisMonthStart();
+  return jobs.filter(j => {
+    const ts = j.created_at || j.finished_at || j.updated_at || j.date;
+    if (!ts) return false;
+    return new Date(ts).getTime() >= start;
+  });
+}
+
+// ── BUILD LEADERBOARD ────────────────────────────────────────
+function buildLb(jobs, members) {
+  const map = {};
+  for (const j of jobs) {
+    const uid = j.user_id || j.driver_id || j.user?.id;
+    if (!uid) continue;
+    const name   = j.user?.username || j.username || j.driver_name || `#${uid}`;
+    const avatar = j.user?.avatar || j.user?.steam_avatar || null;
+    if (!map[uid]) map[uid] = { uid, name, avatar, jobs: 0, distance: 0, revenue: 0, role: '' };
+    map[uid].jobs++;
+    map[uid].distance += n(j.driven_distance || j.distance);
+    map[uid].revenue  += n(j.revenue || j.income || j.cargo_income);
+  }
+  for (const m of (members || [])) {
+    const uid = m.user_id || m.id;
+    if (!uid || !map[uid]) continue;
+    if (!map[uid].role)   map[uid].role   = m.role?.name || m.role || '';
+    if (!map[uid].avatar) map[uid].avatar = m.user?.avatar || m.user?.steam_avatar || m.avatar || null;
+    if (!map[uid].name || map[uid].name.startsWith('#'))
+      map[uid].name = m.user?.username || m.username || m.name || map[uid].name;
+  }
+  return Object.values(map).sort((a, b) => b.revenue - a.revenue);
+}
+
+// ── CHARTS ───────────────────────────────────────────────────
+const _charts = {};
+function mkChart(id, labels, data, color) {
+  if (_charts[id]) _charts[id].destroy();
+  const ctx = document.getElementById(id)?.getContext('2d');
+  if (!ctx) return;
+  _charts[id] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: color + '30',
+        borderColor: color,
+        borderWidth: 2,
+        borderRadius: 8,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1a1d2a',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          titleColor: '#E8EAF2',
+          bodyColor: '#8891A8',
+          titleFont: { family: 'Montserrat', weight: '700', size: 12 },
+          bodyFont:  { family: 'Montserrat', weight: '600', size: 11 },
+          callbacks: { label: c => '  ' + Math.round(c.parsed.y).toLocaleString('cs-CZ') }
+        }
+      },
+      scales: {
+        x: { ticks: { color: '#4A5168', font: { family:'Montserrat', weight:'600', size:10 }, maxRotation:30 }, grid: { color:'rgba(255,255,255,.04)' } },
+        y: { ticks: { color: '#4A5168', font: { family:'Montserrat', weight:'600', size:10 }, callback: v => fmt(v) }, grid: { color:'rgba(255,255,255,.04)' } }
+      }
+    }
+  });
+}
+
+// ── RENDER: OVERVIEW ─────────────────────────────────────────
+function renderOverview(jobs, members, company) {
+  const tj = jobs.length;
+  const td = jobs.reduce((s, j) => s + n(j.driven_distance || j.distance), 0);
+  const tr = jobs.reduce((s, j) => s + n(j.revenue || j.income || j.cargo_income), 0);
+  const trCzk = tr * EUR_CZK;
+
+  document.getElementById('kpiJobs').textContent = fmt(tj);
+  document.getElementById('kpiKm').textContent   = fmt(Math.round(td));
+  document.getElementById('kpiEur').textContent  = fmtEur(tr).replace('€ ', '');
+  document.getElementById('kpiCzk').textContent  = fmt(Math.round(trCzk));
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-card-icon">🚛</div><div class="stat-card-val">${fmt(tj)}</div><div class="stat-card-label">Celkem jízd</div></div>
+    <div class="stat-card"><div class="stat-card-icon">📏</div><div class="stat-card-val">${fmt(Math.round(td))}</div><div class="stat-card-label">Km celkem</div></div>
+    <div class="stat-card"><div class="stat-card-icon">💶</div><div class="stat-card-val">${fmtEur(tr)}</div><div class="stat-card-label">Výdělky EUR</div></div>
+    <div class="stat-card"><div class="stat-card-icon">💵</div><div class="stat-card-val">${fmt(Math.round(trCzk))}</div><div class="stat-card-label">Výdělky Kč</div></div>
+    <div class="stat-card"><div class="stat-card-icon">👥</div><div class="stat-card-val">${members.length || company?.members_count || '—'}</div><div class="stat-card-label">Počet členů</div></div>
+    <div class="stat-card"><div class="stat-card-icon">📍</div><div class="stat-card-val">${fmt(tj ? td/tj : 0)}</div><div class="stat-card-label">Průměr km/jízda</div></div>
+    <div class="stat-card"><div class="stat-card-icon">🏁</div><div class="stat-card-val">${fmtEur(tj ? tr/tj : 0)}</div><div class="stat-card-label">Průměr €/jízda</div></div>
+    <div class="stat-card"><div class="stat-card-icon">🏅</div><div class="stat-card-val">${fmtCzk(tj ? tr/tj : 0)}</div><div class="stat-card-label">Průměr Kč/jízda</div></div>
+  `;
+
+  const top = buildLb(jobs, members).slice(0, 10);
+  const labels = top.map(d => d.name.split(/[\s_]/)[0]);
+  mkChart('cJobs',     labels, top.map(d => d.jobs),                  '#FF6B35');
+  mkChart('cEarnings', labels, top.map(d => Math.round(d.revenue * EUR_CZK)), '#23D18B');
+  mkChart('cKm',       labels, top.map(d => Math.round(d.distance)),  '#4F9CF9');
+}
+
+// ── RENDER: LEADERBOARD ──────────────────────────────────────
+function renderLeaderboard(lb) {
+  const wrap = document.getElementById('lbWrap');
+  if (!lb.length) {
+    wrap.innerHTML = '<div class="error-box">Žádné jízdy v tomto období.<br><span style="font-size:10px">Zkus přepnout na "Celkový" žebříček.</span></div>';
+    return;
+  }
+  const maxR = lb[0].revenue || 1;
+  const rows = lb.map((d, i) => {
+    const topCls  = i===0 ? 'top1' : i===1 ? 'top2' : i===2 ? 'top3' : '';
+    const rankCls = i===0 ? 'r1' : i===1 ? 'r2' : i===2 ? 'r3' : '';
+    const pct     = (d.revenue / maxR * 100).toFixed(1);
+    const avHtml  = d.avatar
+      ? `<img src="${d.avatar}" alt="" onerror="this.outerHTML='${ini(d.name)}'">`
+      : ini(d.name);
+    return `<div class="lb-row ${topCls}" style="animation-delay:${i*28}ms">
+      <div class="rank-num ${rankCls}">${i+1}</div>
+      <div class="driver-cell">
+        <div class="avatar">${avHtml}</div>
+        <div>
+          <div class="driver-name">${d.name}</div>
+          <div class="driver-role">${d.role || 'Řidič'}</div>
+        </div>
+      </div>
+      <div>
+        <div class="cell-money-eur">${fmtEur(d.revenue)}</div>
+        <div class="cell-money-czk">${fmtCzk(d.revenue)}</div>
+      </div>
+      <div class="cell-km">${fmtKm(d.distance)}</div>
+      <div class="cell-jobs hide-mob">${d.jobs}×</div>
+      <div class="progress-wrap hide-mob">
+        <div class="progress-bar"><div class="progress-fill" style="width:0" data-p="${pct}"></div></div>
+        <div class="progress-label">${pct}% výdělků</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <div class="lb-table">
+      <div class="lb-head">
+        <div>#</div><div>Řidič</div><div>Výdělky</div><div>Kilometry</div>
+        <div class="hide-mob">Jízdy</div><div class="hide-mob">Podíl</div>
+      </div>
+      ${rows}
+    </div>`;
+
+  setTimeout(() => {
+    document.querySelectorAll('.progress-fill').forEach(el => { el.style.width = el.dataset.p + '%'; });
+  }, 100);
+}
+
+// ── RENDER: MEMBERS ──────────────────────────────────────────
+function renderMembers(members, lb) {
+  const grid = document.getElementById('membersGrid');
+  document.getElementById('memberCount').textContent = `${members.length} členů`;
+
+  if (!members.length) {
+    grid.innerHTML = '<div class="error-box">Žádní členové k zobrazení.</div>';
+    return;
+  }
+  const lbMap = {};
+  lb.forEach(d => { lbMap[d.uid] = d; });
+
+  grid.innerHTML = members.map((m, i) => {
+    const uid    = m.user_id || m.id;
+    const name   = m.user?.username || m.username || m.name || `Člen #${uid}`;
+    const role   = m.role?.name || m.role || 'Člen';
+    const avatar = m.user?.avatar || m.user?.steam_avatar || m.avatar || null;
+    const st     = lbMap[uid];
+    const avHtml = avatar
+      ? `<img src="${avatar}" alt="" onerror="this.outerHTML='${ini(name)}'">`
+      : ini(name);
+    return `<div class="member-card" style="animation-delay:${i*20}ms">
+      <div class="member-avatar">${avHtml}</div>
+      <div class="member-info">
+        <div class="member-name">${name}</div>
+        <div class="member-role">${role}</div>
+        ${st ? `<div class="member-stats">
+          <div class="mstat">Jízdy: <b>${st.jobs}</b></div>
+          <div class="mstat">EUR: <b>${fmtEur(st.revenue)}</b></div>
+        </div>
+        <div class="member-stats">
+          <div class="mstat"><span class="czk">${fmtCzk(st.revenue)}</span></div>
+        </div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER: ABOUT ────────────────────────────────────────────
+function renderAbout(company, members, jobs) {
+  const tj = jobs.length;
+  const td = jobs.reduce((s, j) => s + n(j.driven_distance || j.distance), 0);
+  const tr = jobs.reduce((s, j) => s + n(j.revenue || j.income || j.cargo_income), 0);
+  const active = new Set(jobs.map(j => j.user_id || j.driver_id).filter(Boolean)).size;
+
+  // Monthly stats
+  const mJobs = filterJobs(jobs, 'month');
+  const mTr   = mJobs.reduce((s, j) => s + n(j.revenue || j.income || j.cargo_income), 0);
+
+  document.getElementById('aboutGrid').innerHTML = `
+    <div class="info-card">
+      <div class="info-card-title">🏢 Základní informace</div>
+      <div class="info-row"><span class="info-label">Název firmy</span><span class="info-val">${company?.name || 'Holly Molly Logistics'}</span></div>
+      <div class="info-row"><span class="info-label">Tag</span><span class="info-val">${company?.tag ? '[' + company.tag + ']' : '—'}</span></div>
+      <div class="info-row"><span class="info-label">VTC ID</span><span class="info-val">#${CID}</span></div>
+      <div class="info-row"><span class="info-label">Celkem členů</span><span class="info-val">${members.length || company?.members_count || '—'}</span></div>
+      <div class="info-row"><span class="info-label">Aktivní řidiči</span><span class="info-val" style="color:var(--green)">${active}</span></div>
+      <div class="info-row"><span class="info-label">Stav</span><span class="info-val" style="color:var(--green)">✓ Aktivní</span></div>
+      ${company?.slogan ? `<div class="info-row"><span class="info-label">Slogan</span><span class="info-val" style="font-style:italic">"${company.slogan}"</span></div>` : ''}
+      <div class="info-row"><span class="info-label">Kurz EUR/CZK</span><span class="info-val">${EUR_CZK.toFixed(2)} Kč</span></div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">📊 Výkonnostní přehled</div>
+      <div class="info-row"><span class="info-label">Celkem jízd</span><span class="info-val">${tj.toLocaleString('cs-CZ')}</span></div>
+      <div class="info-row"><span class="info-label">Celková vzdálenost</span><span class="info-val">${Math.round(td).toLocaleString('cs-CZ')} km</span></div>
+      <div class="info-row"><span class="info-label">Výdělky celkem (EUR)</span><span class="info-val" style="color:var(--green)">${fmtEur(tr)}</span></div>
+      <div class="info-row"><span class="info-label">Výdělky celkem (Kč)</span><span class="info-val" style="color:var(--green)">${fmtCzk(tr)}</span></div>
+      <div class="info-row"><span class="info-label">Tento měsíc (EUR)</span><span class="info-val" style="color:var(--brand)">${fmtEur(mTr)}</span></div>
+      <div class="info-row"><span class="info-label">Tento měsíc (Kč)</span><span class="info-val" style="color:var(--brand)">${fmtCzk(mTr)}</span></div>
+      <div class="info-row"><span class="info-label">Průměr €/jízda</span><span class="info-val">${fmtEur(tj ? tr/tj : 0)}</span></div>
+      <div class="info-row"><span class="info-label">Průměr Kč/jízda</span><span class="info-val">${fmtCzk(tj ? tr/tj : 0)}</span></div>
+    </div>`;
+}
+
+// ── MAIN INIT ────────────────────────────────────────────────
+async function init() {
+  // Fetch EUR/CZK in background
+  fetchRate();
+
+  try {
+    const [compRes, memRes, jobsRes] = await Promise.allSettled([
+      api(`/company/${CID}`),
+      api(`/company/${CID}/members`),
+      fetchAllJobs()
+    ]);
+
+    const company = compRes.status  === 'fulfilled' ? (compRes.value?.company || compRes.value) : null;
+    const members = memRes.status   === 'fulfilled' ? (memRes.value?.members  || memRes.value?.data || memRes.value || []) : [];
+    const jobs    = jobsRes.status  === 'fulfilled' ? jobsRes.value : [];
+
+    cachedJobs    = jobs;
+    cachedMembers = members;
+
+    console.log('[HML] Company:', company);
+    console.log('[HML] Members:', members.length, members[0]);
+    console.log('[HML] Jobs:', jobs.length, jobs[0]);
+
+    // Hero
+    if (company) {
+      document.getElementById('heroName').innerHTML = `${company.name || 'HOLLY MOLLY'}<br><span>LOGISTICS</span>`;
+      document.getElementById('heroSub').textContent = (company.tag ? `[${company.tag}]  ·  ` : '') + (company.slogan || 'Virtual Trucking Company');
+      document.getElementById('memberTag').textContent = `👥 ${company.members_count || members.length || '—'} členů`;
+      if (company.logo) document.getElementById('logoBox').innerHTML = `<img src="${company.logo}" alt="logo">`;
+    }
+
+    // Wait for EUR/CZK rate before rendering money values
+    await new Promise(r => setTimeout(r, 300));
+
+    const lbAll  = buildLb(jobs, members);
+    const lbMonth = buildLb(filterJobs(jobs, 'month'), members);
+
+    renderOverview(jobs, members, company);
+    renderLeaderboard(lbMonth);   // default: monthly
+    renderMembers(members, lbAll);
+    renderAbout(company, members, jobs);
+
+  } catch (err) {
+    console.error('[HML]', err);
+    document.getElementById('statsGrid').innerHTML = `<div class="error-box" style="grid-column:1/-1">
+      ❌ <strong>Nepodařilo se načíst data</strong><br><br>${err.message}<br><br>
+      <small>Ulož soubor a otevři jej přímo v prohlížeči (ne z Claude).<br>DevTools → Console (F12) pro detaily.</small>
+    </div>`;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
